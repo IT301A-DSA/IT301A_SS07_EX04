@@ -23,27 +23,58 @@ def check_name(name):
 def insert_stop(route, pos, name):
     """Chèn điểm dừng vào vị trí pos (1 đến len(route) + 1), trả về số điểm phải dịch sang phải.
     Vị trí sai báo ValueError("Vị trí phải từ 1 đến <len + 1>"). Thêm một ô ở cuối rồi dịch từ cuối về vị trí cần chèn."""
-    raise NotImplementedError
+    n = len(route)
+    if pos < 1 or pos > n + 1:
+        raise ValueError(f"Vị trí phải từ 1 đến {n + 1}")
+    name = check_name(name)
+    route.append(None)              # thêm một ô trống ở cuối
+    shifted = 0
+    for i in range(n, pos - 1, -1):  # dịch từ cuối về vị trí cần chèn
+        route[i] = route[i - 1]
+        shifted += 1
+    route[pos - 1] = name
+    return shifted
 
 
 def remove_stop(route, pos):
     """Xóa điểm dừng ở vị trí pos (1 đến len(route)), trả về (tên điểm đã xóa, số điểm phải dịch sang trái).
     Lộ trình rỗng hoặc vị trí sai báo ValueError("Vị trí phải từ 1 đến <len>"). Dịch rồi bỏ ô cuối bằng pop()."""
-    raise NotImplementedError
+    n = len(route)
+    if pos < 1 or pos > n:
+        raise ValueError(f"Vị trí phải từ 1 đến {n}")
+    removed = route[pos - 1]
+    shifted = 0
+    for i in range(pos - 1, n - 1):  # dịch các điểm phía sau sang trái một ô
+        route[i] = route[i + 1]
+        shifted += 1
+    route.pop()                      # bỏ ô cuối (đã bị trùng)
+    return removed, shifted
 
 
 def reverse_range(route, i, j):
     """Đảo ngược đoạn route[i..j] (chỉ số tính từ 0, gồm cả hai đầu) tại chỗ bằng hai chỉ số; trả về số lần đổi chỗ."""
-    raise NotImplementedError
+    swaps = 0
+    while i < j:
+        route[i], route[j] = route[j], route[i]
+        i += 1
+        j -= 1
+        swaps += 1
+    return swaps
 
 
 def reverse_route(route):
     """Đảo ngược cả lộ trình tại chỗ, trả về số lần đổi chỗ."""
-    raise NotImplementedError
+    return reverse_range(route, 0, len(route) - 1)
 
 
 def rotate_route(route, k):
     """Xoay lộ trình để bắt đầu từ điểm dừng thứ k (1 đến len(route)); các điểm trước nó chuyển xuống cuối, giữ thứ tự.
     Tại chỗ, không cắt lát, không tạo list mới: đảo đoạn đầu, đảo đoạn sau, rồi đảo cả list. Trả về số lần đổi chỗ.
     Vị trí sai báo ValueError("Vị trí phải từ 1 đến <len>")."""
-    raise NotImplementedError
+    n = len(route)
+    if k < 1 or k > n:
+        raise ValueError(f"Vị trí phải từ 1 đến {n}")
+    swaps = reverse_range(route, 0, k - 2)       # đoạn đầu: chỉ số 0 .. k-2
+    swaps += reverse_range(route, k - 1, n - 1)  # đoạn sau: chỉ số k-1 .. n-1
+    swaps += reverse_range(route, 0, n - 1)      # cả list
+    return swaps

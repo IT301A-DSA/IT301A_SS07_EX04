@@ -15,12 +15,64 @@ def show_menu():
 
 def read_pos(prompt):
     """Đọc vị trí là số nguyên; không phải số nguyên báo ValueError("Vị trí phải là số nguyên")."""
-    raise NotImplementedError
+    text = input(prompt).strip()
+    try:
+        return int(text)
+    except ValueError:
+        raise ValueError("Vị trí phải là số nguyên")
+
+
+def show_route(route):
+    """In lộ trình dạng 1. A -> 2. B -> ..."""
+    if not route:
+        print("Lộ trình trống.")
+        return
+    print(" -> ".join(f"{i}. {name}" for i, name in enumerate(route, 1)))
+
+
+def rearrange(route):
+    """Menu con: đảo ngược hoặc xoay lộ trình."""
+    print("1. Đảo ngược lộ trình")
+    print("2. Xoay lộ trình (bắt đầu từ một điểm dừng)")
+    choice = input("Chọn: ").strip()
+    if choice == "1":
+        swaps = reverse_route(route)
+        print(f"Đã đảo ngược ({swaps} lần đổi chỗ).")
+    elif choice == "2":
+        k = read_pos("Bắt đầu từ điểm dừng số: ")
+        swaps = rotate_route(route, k)
+        print(f"Đã xoay ({swaps} lần đổi chỗ).")
+    else:
+        print("Lựa chọn không hợp lệ.")
 
 
 def main():
     """Vòng lặp menu: đọc lựa chọn 1-5; lỗi dữ liệu in "Lỗi: <thông báo>"."""
-    raise NotImplementedError
+    route = make_route()
+    while True:
+        show_menu()
+        choice = input("Chọn chức năng: ").strip()
+        try:
+            if choice == "1":
+                show_route(route)
+            elif choice == "2":
+                pos = read_pos("Vị trí chèn: ")
+                name = input("Tên điểm dừng: ")
+                shifted = insert_stop(route, pos, name)
+                print(f"Đã chèn vào vị trí {pos} (dịch {shifted} điểm).")
+            elif choice == "3":
+                pos = read_pos("Vị trí xóa: ")
+                name, shifted = remove_stop(route, pos)
+                print(f"Đã xóa {name} (dịch {shifted} điểm).")
+            elif choice == "4":
+                rearrange(route)
+            elif choice == "5":
+                print("Chúc tài xế giao hàng thuận lợi!")
+                break
+            else:
+                print("Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 5.")
+        except ValueError as error:
+            print(f"Lỗi: {error}")
 
 
 if __name__ == "__main__":
